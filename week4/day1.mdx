@@ -1,0 +1,592 @@
+---
+title: "Week 4 : Cybersecurity"
+sidebarTitle: "Day 1"
+description: "Build a foundation in cybersecurity concepts, web application security, and defensive thinking."
+hideFooterPagination: true
+---
+
+## 1. Introduction to the Workshop
+
+### 1.1 The Cybersecurity Career Roadmap
+
+Cybersecurity is not just one job, it's a whole ecosystem of roles. A cybersecurity career roadmap **starts with IT and networking foundations, moves into hands-on technical skills, and branches into specialized security roles**.
+
+Quick tour of where people usually start and where they go:
+
+![week4/images/image.png](images/image.png)
+
+|  | What they actually do | Entry point |
+| --- | --- | --- |
+| **SOC Analyst** | Watches alerts 24/7, triages incidents, first responder | Most common entry-level role |
+| **Penetration Tester** | Gets paid to legally hack companies before criminals do | Usually 2-3 yrs experience + certs (OSCP, CEH) |
+| **GRC / Compliance** | Makes sure the company follows security laws & frameworks (ISO 27001, NIST) | Good fit for non-technical/business-minded people |
+| **Cloud Security** | Locks down AWS/Azure/GCP environments | Growing fast, high demand |
+| **Incident Response** | The "fire department" - called in when a breach actually happens | Senior-track, high pressure, high pay |
+
+![image.png](images/16083916-c7dc-42d4-99c6-589ebc56849e.png)
+
+*You **don't** need to code to work in cybersecurity!!  GRC and awareness roles are just as real.*
+
+**Where beginners usually start (all have free or low-cost options):**
+
+| Goal | Starting point |
+| --- | --- |
+| First certificate | CompTIA Security+, ISC2 Certified in Cybersecurity (CC), Google Cybersecurity Certificate |
+| Hands-on practice | TryHackMe, Hack The Box, PortSwigger Web Security Academy, picoCTF |
+| Defender practice | Blue Team Labs Online, LetsDefend |
+
+**Foundations worth building early:** how networks work (IP addresses, ports, DNS, HTTP), the Linux command line, basic scripting (Python or Bash), and how web apps are built. Security skills sit on top of these.
+
+Cybersecurity is a contact sport. Every single day, somewhere in the world, attackers and defenders are fighting over the same systems, and by the end of tomorrow, you'll have played both sides of that fight yourself!
+
+**Real example: The 2017 Equifax breach -** One of the most damaging breaches in history. Exposed data on ~159 million Americans.
+
+- Cause: An unpatched vulnerability in a web software component (Apache Struts).
+- Attackers sat undetected inside the network for over **two months.**
+- Exposed: Social Security numbers, birth dates, addresses, driver's license numbers, and **~209,000 credit card numbers**.
+
+![image.png](images/image%201.png)
+
+- Why it matters: Equifax is a major credit agency. The stolen data was directly tied to people's financial identity, fueling long-term identity theft risk
+
+![image.png](images/image%202.png)
+
+One unpatched update took down a company holding financial data on half the US population. This isn't Hollywood hacking - it's **one missed patch**.
+
+So what actually goes wrong in breaches like this? That's what we're breaking down next.
+
+### 1.2 Hat Colours and Ethics
+
+| Type | Permission? | What they do |
+| --- | --- | --- |
+| **White hat** | Yes, written authorisation | Pen testers, security researchers, bug bounty hunters |
+| **Grey hat** | No, but no malicious intent | Finds a flaw without being asked, then reports it. Still potentially illegal |
+| **Black hat** | No | Attacks for money, ideology or damage |
+
+**The line between them is permission, not skill.** Professionals work inside a signed *scope* (what may be tested, when, and how). Anything outside that scope is off limits, even if it is technically reachable.
+
+## 2. Security Fundamentals
+
+### 2.1 The CIA Triad: A foundational information security model
+
+Every security concept boils down to protecting three things:
+
+![image.png](images/image%203.png)
+
+| Pillar | Means | Real breach example |
+| --- | --- | --- |
+| **Confidentiality** | Only the right people can see the data | Data leak exposing customer passwords |
+| **Integrity** | Data can't be secretly changed | Attacker altering a bank transaction amount mid-transfer |
+| **Availability** | Systems stay up and usable | A DDoS attack knocking a website offline |
+
+**Named incidents, one per pillar:**
+
+| Pillar | Incident | What was hit |
+| --- | --- | --- |
+| **Confidentiality** | Yahoo (2013-14) | Account data of billions of users was stolen |
+| **Integrity** | Stuxnet (2010) | Malware secretly changed industrial controller settings while showing operators normal readings |
+| **Availability** | Dyn DDoS (2016) | A botnet of hacked cameras and routers flooded a DNS provider, taking Twitter, Netflix and many others offline for hours |
+
+Many incidents hit more than one pillar. Ransomware that steals data before encrypting it hits two.
+
+### 2.2 Four Terms Everyone Mixes Up
+
+- **Vulnerability:** a weakness (an unlocked door)
+- **Threat:** someone who could exploit it (a burglar)
+- **Risk:**  likelihood × impact if it happens
+- **Exploit:**  the actual method used to break in
+
+**Worked example:** a login page with no limit on password attempts is the *vulnerability*. A criminal group with a list of leaked passwords is the *threat*. A script that tries them all is the *exploit*. The *risk* is high because attempts are easy and a successful login exposes customer data.
+
+Risk is what you manage. You can't remove every vulnerability, so you **rank by risk**: a severe flaw on an isolated test server may matter less than a medium flaw on your public login page.
+
+### 2.3 Attack Surface
+
+Everything an attacker could touch: endpoints, APIs, people, third-party vendors. If it's connected, it's exposed.
+An **attack vector** is the *path* used to get in (a phishing email, an open port, a stolen password). The **attack surface** is the sum of all possible paths. Defenders shrink the surface; attackers hunt for the vector.
+
+![image.png](images/image%204.png)
+
+### 2.4 Threat Actors:  Who's Actually Attacking
+
+| Actor | Motive | Typical example |
+| --- | --- | --- |
+| Script kiddies | Bragging rights | Running a downloaded DDoS or scanning tool they don't fully understand |
+| Hacktivists | Ideology | Defacing a website or leaking data to make a political point |
+| Organized crime | Money | Ransomware gangs, banking fraud, selling stolen data |
+| Nation-state / APT | Espionage, sabotage | Long-term, stealthy campaigns against governments and critical infrastructure |
+| Malicious insiders | Grudge, money, mistake | An employee copying customer data before leaving, or just clicking the wrong link |
+
+![image.png](images/image%205.png)
+
+*The motive changes the whole threat model. A bored teenager and a nation-state don't attack the same way.*
+
+### 2.5 CVE & CVSS
+
+When a vulnerability is discovered, it gets a public ID (CVE) and a severity score (CVSS), so the whole industry can talk about the same flaw.
+
+| CVSS score | Severity |
+| --- | --- |
+| 0.1 - 3.9 | Low |
+| 4.0 - 6.9 | Medium |
+| 7.0 - 8.9 | High |
+| 9.0 - 10.0 | Critical |
+
+The flaw behind the Equifax breach, **CVE-2017-5638**, scored a **10.0 (critical)**, and a fix existed for months. A flaw with no fix yet, which attackers already exploit, is called a **zero-day**.
+
+### 2.6 Malware: The Main Types
+
+| Type | What it does | Key trait |
+| --- | --- | --- |
+| **Virus** | Attaches to a file or program and spreads when it is run | Needs a user to run it |
+| **Worm** | Spreads across networks by itself | No user action needed |
+| **Trojan** | Pretends to be useful software | Relies on trust |
+| **Ransomware** | Encrypts files and demands payment | Often also steals data first ("double extortion") |
+| **Spyware / infostealer** | Quietly collects passwords, cookies and keystrokes | Feeds account takeover |
+| **Rootkit** | Hides deep in the system to avoid detection | Very hard to remove |
+| **Botnet** | A network of infected devices controlled remotely | Used for DDoS and spam |
+| **RAT** | Remote Access Trojan: gives an attacker full remote control | Common in targeted attacks |
+
+### 2.7 Common Attack Types
+
+| Attack | In one line | Main defence |
+| --- | --- | --- |
+| **Brute force / credential stuffing** | Guessing passwords or reusing leaked ones | MFA, rate limiting, unique passwords |
+| **DDoS** | Flooding a service with traffic until it fails | Traffic filtering, CDN / DDoS protection |
+| **Man-in-the-middle (MITM)** | Secretly sitting between two parties and reading or altering traffic | HTTPS/TLS, avoiding untrusted Wi-Fi |
+| **DNS spoofing** | Poisoning name lookups so a real domain points to a fake server | DNSSEC, secure resolvers |
+| **Ransomware** | Locking data and demanding payment | Backups, patching, email filtering |
+| **Supply chain attack** | Compromising a trusted vendor or software update to reach many victims | Vendor checks, signed updates, dependency monitoring |
+| **Insider threat** | Misuse of legitimate access | Least privilege, monitoring, offboarding |
+
+### 2.8 Cryptography in Five Minutes
+
+Three terms that are constantly confused:
+
+| Concept | Purpose | Reversible? | Example |
+| --- | --- | --- | --- |
+| **Encoding** | Make data fit a format (not security) | Yes, by anyone | Base64, URL encoding |
+| **Encryption** | Keep data secret | Yes, with the key | AES, RSA, TLS |
+| **Hashing** | Create a fixed fingerprint of data | No, one-way | SHA-256, bcrypt, Argon2 |
+
+**Two kinds of encryption:**
+
+- **Symmetric:** one shared key encrypts and decrypts. Fast, used for bulk data (AES). The problem: how do you share the key safely?
+- **Asymmetric:** a key pair. The public key encrypts, only the private key decrypts (RSA, ECC). Slower, used to exchange keys and to prove identity.
+- **HTTPS combines both:** asymmetric crypto sets up the connection, then symmetric crypto protects the traffic.
+
+**Hashing is how passwords should be stored.** A site stores the hash, not the password. When you log in, it hashes what you typed and compares. Good systems add a random **salt** per user and use deliberately slow algorithms (bcrypt, Argon2) so guessing is expensive. Hashes also prove **integrity**: if a file's hash changes, the file changed. Tomorrow you'll see what happens when a weak password's hash leaks.
+
+### 2.9 Authentication: Proving Who You Are
+
+| Factor | Meaning | Examples |
+| --- | --- | --- |
+| **Something you know** | A secret | Password, PIN |
+| **Something you have** | A device or token | Phone authenticator app, hardware key |
+| **Something you are** | A biometric | Fingerprint, face |
+
+**MFA** (multi-factor authentication) combines two or more factors, so a stolen password alone isn't enough.
+
+| MFA method | Strength |
+| --- | --- |
+| SMS codes | Better than nothing, but vulnerable to SIM-swapping and interception |
+| Authenticator app (TOTP) | Stronger, codes generated on the device |
+| Push approval | Convenient, but exposed to "MFA fatigue" (attacker spams prompts until the user taps approve) |
+| Hardware keys / passkeys (FIDO2) | Strongest: resistant to phishing because they check the real website |
+
+**Modern password advice:** length beats complexity. Use long passphrases, a different one per site, a password manager to remember them, and change a password only when it may be exposed.
+
+### 2.10 Three Principles Defenders Live By
+
+| Principle | Meaning | Example |
+| --- | --- | --- |
+| **Least privilege** | Give people and systems only the access they need | An intern can't open payroll files |
+| **Defence in depth** | Layer controls so one failure isn't fatal | Firewall + MFA + endpoint protection + backups |
+| **Zero trust** | Never trust by default, always verify | Being on the office network doesn't skip login checks |
+
+### 2.11 The Kill Chain and MITRE ATT&CK (preview)
+
+Two frameworks help describe attacks in a shared language:
+
+- **Cyber Kill Chain:** seven high-level stages of an attack. We walk through it in Section 3.
+- **MITRE ATT&CK:** a free, detailed catalogue of real attacker tactics and techniques, used by red and blue teams alike (attack.mitre.org).
+
+Think of the kill chain as the story outline and ATT&CK as the full encyclopedia.
+
+### The Human Factor
+
+The weakest link is rarely the firewall. **It's people.**
+
+The **UAE Cyber Security Council** has reported that over 75% of cyber breaches in the UAE start with phishing emails and fraudulent messages, not complex technical hacks, but tricking a person into clicking or replying. The Council points to **human behavior as the weakest link**, more than any technical flaw.
+
+Locally, the **Dubai Electronic Security Center (DESC)** runs public awareness campaigns for exactly this reason, warning residents about evolving scam tactics that use fake images, videos, and voices to spread misleading or malicious content, and urging people to verify before they click or share.
+
+Firewalls can't stop someone from typing their password into a fake login page. That's why the UAE's own cybersecurity bodies spend as much energy on public awareness as they do on technical defense.
+
+*Security is everyone's job - same way 'shared responsibility' trips up people new to cloud computing. The tools only work if the humans using them do too.*
+
+**Shared responsibility in practice:** a cloud provider secures the data centre and platform; the customer secures their own settings, accounts and data. Many cloud leaks come from a customer leaving a storage bucket public, not from the provider being hacked. The same split applies inside a company: IT secures systems, every employee secures their own behaviour.
+
+## 3. Red Team vs. Blue Team, Side by Side
+
+**Mindset & goals:**
+
+- Attacker: find *one* way in
+- Defender: cover *every* way in
+- Purple team: make both sides talk to each other
+
+![image.png](images/image%206.png)
+
+### 3.1 Tooling, Mapped Side by Side
+
+| Attack Move | Defensive Move |
+| --- | --- |
+| **Recon:** OSINT, Shodan | Attack surface management |
+| **Exploitation:** Metasploit, manual exploits | Patch management, EDR |
+| **Password attacks:** hashcat, credential stuffing | MFA, password policy, rate limiting |
+| **Social engineering:** phishing kits | Security awareness training, email filtering |
+| **Persistence & lateral movement** | Network segmentation, least privilege |
+
+**What these terms mean:**
+
+| Term | Plain English |
+| --- | --- |
+| OSINT | Gathering information from public sources: social media, job posts, company sites |
+| Shodan | A search engine for internet-connected devices and services |
+| Nmap | A scanner that finds which devices and open ports exist on a network |
+| Burp Suite | A proxy that sits between browser and website so a tester can inspect and modify requests |
+| Wireshark | A packet analyser that shows the raw traffic on a network |
+| Metasploit | A framework of ready-made exploits used by testers (and criminals) |
+| hashcat | A tool that guesses passwords against stolen password hashes |
+| Credential stuffing | Trying leaked email/password pairs on other sites, hoping people reused them |
+| EDR | Endpoint Detection & Response: software that watches laptops and servers for suspicious behaviour |
+| Lateral movement | Hopping from one compromised machine to others inside the network |
+
+**Why ports matter:** a port is a numbered door into a service. Open, unnecessary ports are attack surface.
+
+| Port | Service | Why it is watched |
+| --- | --- | --- |
+| 22 | SSH (remote login) | Targeted by password guessing |
+| 80 / 443 | HTTP / HTTPS | Web apps, the main target |
+| 445 | SMB (file sharing) | Used by worms such as WannaCry |
+| 3389 | RDP (remote desktop) | A common ransomware entry point |
+
+### 3.2 Kill Chain Walkthrough
+
+Every attack tends to follow the same seven steps:
+
+***Recon → Weaponize → Deliver → Exploit → Installation → C2 → Actions on Objectives***
+
+![image.png](images/image%207.png)
+
+![image.png](images/image%208.png)
+
+![image.png](images/image%209.png)
+
+![image.png](images/image%2010.png)
+
+![image.png](images/image%2011.png)
+
+![image.png](images/image%2012.png)
+
+![image.png](images/image%2013.png)
+
+| Attack Stage | Defensive Control |
+| --- | --- |
+| **Reconnaissance** | Limit public info exposure (LinkedIn oversharing, exposed metadata) |
+| **Weaponization** | Can't be blocked directly (happens off-network), but threat intel feeds help predict incoming techniques |
+| **Delivery** | Email filtering, spam gateways, USB port controls |
+| **Exploitation** | Patch management, endpoint hardening |
+| **Installation** | EDR/antivirus, application allowlisting |
+| **Command & Control (C2)** | Network monitoring, DNS filtering, egress traffic restrictions |
+| **Actions on Objectives** | Data loss prevention (DLP), backups, incident response plan |
+
+*Attackers don't need to win every stage, defenders just need to break the chain at one link.*
+
+### 3.3 How a Penetration Test Actually Runs
+
+A professional test follows a repeatable process. Tomorrow's MegaCorp job follows the same shape.
+
+| Phase | What happens |
+| --- | --- |
+| **1. Scoping & rules of engagement** | Written agreement: targets, dates, allowed techniques, emergency contacts |
+| **2. Reconnaissance** | Passive and active information gathering |
+| **3. Scanning & enumeration** | Finding live systems, open ports, software versions |
+| **4. Exploitation** | Safely proving that a weakness can be used |
+| **5. Post-exploitation** | Showing what an attacker could reach next (data, other systems) |
+| **6. Reporting** | Findings ranked by risk, with clear fixes. The most valuable output |
+
+**Related ideas:**
+
+- **Vulnerability scan vs. pen test:** a scan is automated and lists *possible* weaknesses; a pen test has a human *prove* what's actually exploitable.
+- **Bug bounty:** companies pay independent researchers (via platforms such as HackerOne and Bugcrowd) to find and report flaws within a stated scope.
+- **Responsible disclosure:** report a flaw privately to the owner and give them time to fix it before going public.
+
+### 3.4 The Blue Team Toolbox
+
+| Tool | What it does | Think of it as |
+| --- | --- | --- |
+| **Firewall** | Allows or blocks traffic by rules | The building's front gate |
+| **IDS / IPS** | Detects (IDS) or detects and blocks (IPS) suspicious network activity | Security cameras / cameras with a guard |
+| **WAF** | Filters malicious requests to web apps (e.g. SQLi patterns) | A guard for the website only |
+| **EDR / antivirus** | Monitors and stops threats on each device | A guard on every desk |
+| **SIEM** | Collects logs from everywhere and correlates them into alerts | The control room |
+| **DLP** | Stops sensitive data leaving the organisation | Exit bag check |
+| **VPN** | Encrypts traffic between a user and a network | A private tunnel |
+| **Backups** | Restore data after ransomware or failure | The undo button |
+
+**Backup rule of thumb (3-2-1):** keep 3 copies, on 2 different media, with 1 stored offsite or offline.
+
+### 3.5 When It Goes Wrong: The Incident Response Lifecycle
+
+| Phase | What happens |
+| --- | --- |
+| **1. Preparation** | Plans, playbooks, tools, trained people, tested backups |
+| **2. Detection & analysis** | Spot the alert, confirm it is real, work out scope and severity |
+| **3. Containment, eradication & recovery** | Isolate affected systems, remove the threat, restore from clean backups |
+| **4. Post-incident review** | Document what happened and fix the root cause (lessons learned) |
+
+Speed matters. Common measures are **time to detect** and **time to respond**. The shorter the attacker's "dwell time" inside the network, the smaller the damage.
+
+### 3.6 Frameworks and Standards (the GRC side)
+
+| Framework | What it is | Used for |
+| --- | --- | --- |
+| **NIST Cybersecurity Framework** | Six functions: Govern, Identify, Protect, Detect, Respond, Recover | A common way to organise a security programme |
+| **ISO/IEC 27001** | International standard for an information security management system | Certification that a company manages security properly |
+| **CIS Controls** | A prioritised list of practical defensive actions | Where to start hardening |
+| **PCI DSS** | Rules for handling payment card data | Any business that takes card payments |
+| **GDPR and similar privacy laws** | Legal duties for protecting personal data | Fines and breach notification requirements |
+
+### 3.7 Career Paths
+
+| Path | Day-to-day | Common certs / skills |
+| --- | --- | --- |
+| Pen-tester / Red teamer | Actively attacks systems (legally) to find gaps | Networking, web security, scripting; OSCP, PNPT, CEH |
+| SOC Analyst / Blue teamer | Monitors, detects, and responds to real-time threats | Logs, SIEM, incident handling; Security+, CySA+ |
+| GRC | Ensures policies, audits, and compliance are met | Risk, policy, audit; ISO 27001 Lead Implementer, CISA |
+
+Different day-to-day, same mission: keeping the organization safe.
+
+## 4. Web Application Security: OWASP Top 10
+
+**Web apps are the #1 attack surface:** always on, always public, and running on huge, messy codebases.  
+The OWASP Top 10 is a free, community-built list of the most critical web application risks. The current edition is **OWASP Top 10:2025**. We focus on five you'll meet tomorrow, then name the rest.
+
+### 4.1 OWASP Top 5
+
+| Vulnerability | In one line |
+| --- | --- |
+| **Injection (SQLi)** | Sneaking commands into a data query |
+| **Broken Authentication** | Weak or bypassable login systems |
+| **Cross-Site Scripting (XSS)** | Tricking a browser into running attacker code |
+| **Broken Access Control** | Getting access to things you shouldn't see |
+| **Security Misconfiguration** | Default passwords, exposed settings, unpatched servers |
+
+### 4.2 SQL Injection, Conceptually
+
+**Expected query:**`SELECT * FROM users WHERE user='bob' AND pass='1234'`
+
+**Attacker input in the password field:** `' OR '1'='1` 
+
+**What the database actually runs:**`SELECT * FROM users WHERE user='bob' AND pass='' OR '1'='1'`
+
+Since `'1'='1'` is always true, the login check passes - no valid password needed.
+
+![image.png](images/image%2014.png)
+
+**Why it happens, and how it is fixed:**
+
+```python
+# VULNERABLE: user input is glued into the query text
+query = f"SELECT * FROM users WHERE user='{user}' AND pass='{pw}'"
+
+# SAFE: parameterised query - input is always treated as data, never as SQL
+cursor.execute("SELECT * FROM users WHERE user = ? AND pass_hash = ?", (user, pw_hash))
+```
+
+| Defence | Why it works |
+| --- | --- |
+| Parameterised queries / prepared statements | The database never mixes input with commands. The main fix. |
+| Input validation | Rejects obviously wrong input early (a backup, not the main fix) |
+| Least-privilege database account | Even if injected, the app account can't drop tables or read everything |
+| Web application firewall (WAF) | Blocks known injection patterns while the code is fixed |
+
+SQLi can do more than bypass logins: it can **read other tables** (dump users), **change data**, and sometimes **run commands on the server**. Tomorrow you'll see the "dump the users" version.
+
+### 4.3 XSS, Conceptually
+
+Tricking the browser into running someone else's script instead of trusting the page. Instead of stealing data from the *server*, XSS targets whoever's *viewing* the page.
+
+| Type | How it works | Example |
+| --- | --- | --- |
+| **Reflected** | Input in a link is echoed straight back in the page | A search page that prints your search text without cleaning it |
+| **Stored** | Malicious input is saved and shown to every visitor | A comment or profile field containing a script |
+| **DOM-based** | The page's own JavaScript writes unsafe input into the page | Client-side code inserting a URL value into the page |
+
+**The classic proof-of-concept payload:** `<script>alert(1)</script>`. If a box pops up, the site ran code the tester typed, so an attacker could run *anything* in the victim's browser: read page data, perform actions as them, or steal a session cookie (see 4.4).
+
+**Defences:** output encoding (turn `<` into harmless text), a Content Security Policy (CSP), `HttpOnly` cookies, and modern frameworks that escape output by default.
+
+#### Your Browser Is Already a Hacking Tool
+
+- **Inspect Element / View Source:** see the raw code behind any page.
+- **Network tab:** watch every request a page makes, including hidden ones.
+
+No installs needed, recon starts with tools already built into Chrome/Firefox.
+
+![image.png](images/image%2015.png)
+
+### 4.4 Cookies & Sessions
+
+A stolen session token = a stolen identity. If an attacker grabs your session cookie, they don't need your password, they just *become* you to the website.
+
+```
+1. You log in with username + password (+ MFA)
+2. Server replies with a session cookie:   session=a8f3...c91
+3. Your browser sends that cookie with every request
+4. Server thinks: "this cookie = Bob"  ->  no more passwords asked
+```
+
+| How tokens get stolen | Defence |
+| --- | --- |
+| XSS script reads the cookie | `HttpOnly` flag, output encoding, CSP |
+| Sniffing on unsecured Wi-Fi / HTTP | `Secure` flag, HTTPS everywhere |
+| Infostealer malware on the user's device | Endpoint protection, short session lifetimes |
+
+Because the cookie is proof of a completed login, a stolen session can **bypass MFA**. This is why session security matters as much as passwords.
+
+#### HTTPS / TLS
+
+The padlock icon only proves the connection is **encrypted,** not that the site is **trustworthy**. Phishing sites can (and do) have valid padlocks too.
+
+| The padlock means | The padlock does NOT mean |
+| --- | --- |
+| Traffic between you and the site is encrypted | The site is honest or safe |
+| The certificate matches the domain name shown | The domain is the one you meant |
+
+Certificates are free and automated, so attackers get them too. Check the **domain** carefully: `paypa1.com`, `micros0ft.com` and `company-login.example.net` all look plausible and can all have padlocks.
+
+### 4.5 Broken Access Control and IDOR
+
+The #1 risk. The app checks *who you are* but forgets to check *what you're allowed to see*.
+
+| Type | Example |
+| --- | --- |
+| **Horizontal** (same level, other user's data) | Changing `/invoice?id=1001` to `/invoice?id=1002` shows someone else's invoice. This is called **IDOR** (Insecure Direct Object Reference) |
+| **Vertical** (higher privilege) | A normal user opens `/admin` and it loads |
+
+**Fix:** check permissions on the **server** for every request. Hiding a button in the interface is not security, because attackers talk to the server directly.
+
+### 4.6 CSRF: Making Your Browser Act Without You
+
+**Cross-Site Request Forgery** tricks a logged-in browser into sending an unwanted request. Because the browser automatically attaches your cookie, the site thinks the action came from you.
+
+```
+You are logged in to bank.example  ->  you visit a malicious page
+The page silently submits:  POST bank.example/transfer?to=attacker&amount=500
+Your browser adds your session cookie  ->  bank thinks YOU asked for it
+```
+
+**Defences:** anti-CSRF tokens in forms, `SameSite` cookies, and re-asking for a password or code on sensitive actions. XSS and CSRF are often confused: XSS runs the attacker's code *in* the site; CSRF abuses *your logged-in session* from another site.
+
+### 4.7 API Security Basics
+
+Modern apps are mostly APIs behind a web or mobile front end, and attackers target them directly.
+
+| Common API problem | Fix |
+| --- | --- |
+| Missing or weak authentication | Require tokens on every endpoint |
+| Object-level access flaws (IDOR on APIs) | Check ownership of every object on the server |
+| Returning too much data | Send only the fields the client needs |
+| No rate limiting | Throttle requests to stop scraping and brute force |
+| Secrets in code or URLs (API keys, tokens) | Use a secrets manager, rotate keys |
+
+### 4.8 Security Headers: Free Protection
+
+Servers can send headers that tell the browser to enforce safer behaviour.
+
+| Header | What it does |
+| --- | --- |
+| `Content-Security-Policy` | Limits which scripts may run, reducing XSS impact |
+| `Strict-Transport-Security` | Forces HTTPS on future visits |
+| `X-Content-Type-Options` | Stops browsers guessing file types |
+| `X-Frame-Options` / `frame-ancestors` | Prevents the page being embedded in a hidden frame (clickjacking) |
+
+### 4.9 Building Securely: A Quick Developer View
+
+Fixing flaws early is far cheaper than fixing them in production (often called "shift left").
+
+| Practice | What it means |
+| --- | --- |
+| **Threat modelling** | Ask "what can go wrong?" at design time. **STRIDE** is a checklist: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege |
+| **Code review & SAST** | Reviews and tools that scan source code for risky patterns |
+| **DAST** | Tools that test the running app from the outside |
+| **Dependency scanning** | Checks third-party libraries for known CVEs |
+| **Secrets hygiene** | Never commit passwords or keys to code repositories |
+| **Logging & alerting** | Record security events and make sure someone is alerted |
+
+## 5. Social Engineering & Human Hacking
+
+**Why humans get targeted:** it's cheaper and scales better than trying to break firewalls.
+
+### 5.1 Four Tactics:
+
+| Tactic | What it looks like |
+| --- | --- |
+| **Phishing** | Fake emails designed to steal credentials or info |
+| **Pretexting** | Attacker invents a fake scenario/identity to gain trust ("IT support calling about your account") |
+| **Baiting** | A "free" USB drive or download left somewhere tempting |
+| **Tailgating** | Walking into a secure building right behind someone with access |
+
+**Same idea, different channels:**
+
+| Variant | Channel |
+| --- | --- |
+| Spear phishing | Targeted at one person, using details from OSINT |
+| Smishing | SMS (fake delivery fees, fake bank alerts) |
+| Vishing | Voice calls |
+| Quishing | Malicious QR codes |
+| Business email compromise (BEC) | Impersonating a boss or supplier to redirect payments |
+
+### 5.2 Anatomy of a Phishing Email
+
+- **Spoofed sender:** looks like a real address, one letter off.
+- **Urgency:** "Act now or your account will be suspended".
+- **Mismatched links:** hover before you click; the display text lies
+
+![image.png](images/image%2016.png)
+
+### 5.3 Why It Works: The Psychology
+
+Attackers don't hack the machine, they use normal human instincts.
+
+| Lever | How it is used |
+| --- | --- |
+| **Authority** | "This is the CEO / IT department / the police" |
+| **Urgency & scarcity** | "Act in 2 hours or lose access" |
+| **Fear** | "Your account was hacked" |
+| **Trust & familiarity** | A message that appears to be from a colleague or known brand |
+| **Reciprocity** | A small favour first, then a bigger ask |
+| **Curiosity & greed** | "Salary list", "You won a prize" |
+
+**Rule of thumb:** when a message creates strong emotion and pushes you to act fast, slow down. That feeling is the attack.
+
+### 5.4 The Emerging Threat: AI-Powered Deception
+
+Generative AI makes scams cheaper and more convincing: flawless phishing text in any language, cloned voices from a few seconds of audio, and fake video calls (deepfakes). "It sounded like my boss" is no longer proof.
+
+**Defences are process-based, not instinct-based:** verify requests on a second channel using a number you already have, agree a family or team code word, and require two-person approval for payments and sensitive changes.
+
+### 5.5 Personal Security Hygiene
+
+| Habit | Why it matters |
+| --- | --- |
+| Use a **password manager** and a unique password per site | Stops one leak from unlocking everything |
+| Turn on **MFA**, preferably an app or passkey | Defeats most stolen-password attacks |
+| Install **updates** promptly | Closes known holes (the "one missed patch" problem) |
+| Keep **3-2-1 backups** | Makes ransomware survivable |
+| Be careful on **public Wi-Fi**; prefer HTTPS and a VPN | Reduces interception risk |
+| Check **app permissions** and privacy settings | Limits what is exposed |
+| **Verify before you click or share** | Breaks the phishing chain at the first link |
+| **Report** suspicious messages instead of just deleting | Helps protect colleagues too |

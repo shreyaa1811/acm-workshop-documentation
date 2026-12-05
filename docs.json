@@ -19,10 +19,9 @@
   "pages": [
     "index",
     {
-      "group": "Agentic AI",
+      "group": "Cybersecurity",
       "pages": [
-        "week3/day1",
-        "week3/day2"
+        "week4/day1"
       ]
     }
     
