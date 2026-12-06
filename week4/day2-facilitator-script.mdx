@@ -1,0 +1,511 @@
+---
+title: "Week 4: Cybersecurity - Day 2 Facilitator Script"
+sidebarTitle: "Day 2 facilitator script"
+description: "A timed, instructor-led two-hour script for the Week 4 cybersecurity lab."
+hideFooterPagination: true
+---
+
+# Day 2 facilitator script
+
+This is a **two-hour, instructor-led walkthrough** of the [Day 2 participant handout](./day2.mdx). It is written for a session with no audience interaction: no questions that require answers, pair work, polls, or participant-led testing. The facilitator operates the browser, narrates the observations, explains their significance, and demonstrates the defenses.
+
+The timings include the spoken explanation, on-screen navigation, and time to leave important evidence visible while you explain it. There is one 10-minute break. The schedule totals exactly 120 minutes.
+
+<Callout type="warning" title="Stay inside the lab">
+  Only demonstrate the exact steps already documented for the MegaCorp workshop application. Do not try variations, guess credentials, access other users, or test any other website, account, or network.
+</Callout>
+
+## Before the session
+
+Prepare the following before participants arrive:
+
+1. Open the [MegaCorp homepage](https://shreyaa1811.pythonanywhere.com/) and confirm it loads.
+2. Keep the participant handout open at [Section 4: Reconnaissance](./day2.mdx#4-checkpoint-one-reconnaissance), [Section 5: Login](./day2.mdx#5-checkpoint-two-test-the-login-safely), [Section 6: Impact](./day2.mdx#6-checkpoint-three-measure-the-impact), [Section 7: XSS](./day2.mdx#7-checkpoint-four-see-reflected-xss), and [Section 8: Hashes](./day2.mdx#8-checkpoint-five-hashes-are-not-passwords).
+3. Confirm the login demonstration behaves as described in the handout. Use only its specified mode and approved input.
+4. Preview the portal so you can describe the fields and roles actually shown. The handout asks participants to inspect them but does not name every field or role.
+5. Confirm the intended workflow for the hash lookup and the activity log/CSV. The handout states the expected hash results and mentions the log and CSV, but does not provide a lookup URL or detailed CSV procedure. Do not improvise a third-party service or invent log contents.
+6. Close unrelated tabs. Do not display real credentials, personal information, or browser history while screen-sharing.
+7. Keep the lab safety callout visible when introducing each hands-on demonstration.
+
+If a lab feature is unavailable, explain the documented expected result and the security concept without switching to another website or attempting an alternate method.
+
+## Run of show
+
+| Time | Duration | Segment |
+| --- | ---: | --- |
+| 0:00–0:07 | 7 min | Welcome and mission |
+| 0:07–0:17 | 10 min | Security fundamentals |
+| 0:17–0:25 | 8 min | Web concepts and Kill Chain |
+| 0:25–0:33 | 8 min | Application map and evidence trail |
+| 0:33–0:48 | 15 min | Reconnaissance |
+| 0:48–1:07 | 19 min | SQL injection demonstration |
+| 1:07–1:17 | 10 min | Break |
+| 1:17–1:29 | 12 min | Impact and authorization |
+| 1:29–1:43 | 14 min | Reflected XSS demonstration |
+| 1:43–1:53 | 10 min | Password hashes |
+| 1:53–1:58 | 5 min | Activity evidence and defensive summary |
+| 1:58–2:00 | 2 min | Further learning and close |
+| | **120 min** | **Total** |
+
+## 0:00–0:07 — Welcome and mission
+
+**Handout link:** [Section 1: Your mission](./day2.mdx#1-your-mission)
+
+### 0:00–0:02 — Open the session
+
+**Do:** Display the handout and the safety callout. Keep the MegaCorp tab closed for now.
+
+**Say:**
+
+> “Welcome to Day 2 of our cybersecurity workshop. Yesterday was about learning the language and mindset of security. Today, we’ll apply those ideas to a fictional company called MegaCorp and its employee portal.”
+
+> “I’ll lead the browser walkthrough. You don’t need to install anything or interact with the lab. As I move through each checkpoint, notice what the app reveals, what happens when input is submitted, and what a defender could do differently.”
+
+### 0:02–0:05 — Explain the mission
+
+**Do:** Point to the four mission questions in the handout. Read them aloud at a steady pace.
+
+**Say:**
+
+> “Our mission has four parts. First, we’ll see what information is exposed before login. Second, we’ll observe whether the login handles input safely. Third, we’ll look at what data becomes visible after login. Finally, we’ll connect each observation to a way a defender could detect or prevent it.”
+
+> “This is a demonstration of cause and effect. We are not trying to damage the lab or go beyond its instructions. The goal is to understand why a weakness matters and how to reduce the risk.”
+
+### 0:05–0:07 — Set the boundary
+
+**Do:** Keep the warning callout on screen.
+
+**Say:**
+
+> “Everything practical today stays inside the MegaCorp lab linked in the handout. I’ll use only the exact demonstrations written there. We won’t guess credentials, try variations, access another person’s account, or test any other site.”
+
+> “The central habit for today is simple: describe what you observed, explain what it means, and name a defense. That is more useful than just naming a vulnerability.”
+
+## 0:07–0:17 — Security fundamentals
+
+**Handout link:** [Section 2.1: Security fundamentals](./day2.mdx#21-security-fundamentals)
+
+**Do:** Show the CIA triad and the concepts table. Trace each concept with the cursor as you explain it.
+
+### 0:07–0:11 — The CIA triad
+
+**Say:**
+
+> “The CIA triad is confidentiality, integrity, and availability. Confidentiality asks whether only authorized people can see information. Integrity asks whether information can be changed only by authorized people. Availability asks whether a system remains usable when people need it.”
+
+> “In today’s portal, confidentiality is the most visible concern: employee information may be exposed to someone who should not see it. Integrity is relevant whenever untrusted input changes how the application processes a request. Availability is part of our safety boundary: we will not delete data, overload the site, or disrupt the lab.”
+
+> “A useful way to apply the triad is to name the asset first. Here, the assets include employee records, login access, and the availability of the portal. Then ask which security property is affected.”
+
+### 0:11–0:15 — Vulnerability, threat, exploit, and risk
+
+**Say:**
+
+> “These four words are easy to mix up. A vulnerability is a weakness in the application. A threat is something capable of taking advantage of that weakness. An exploit is the technique used. Risk combines the chance of something happening with the impact if it does.”
+
+> “For our login example, unsafe query construction is the vulnerability. A person or script capable of submitting input is the threat. The lab’s approved demonstration is the exploit technique. The risk depends on the result: if a login weakness exposes employee data, confidentiality and privacy are affected.”
+
+> “Notice that risk is not just a technical label. The same weakness can have a different impact depending on what data or permissions are behind it.”
+
+### 0:15–0:17 — Tie it to today
+
+**Say:**
+
+> “As we move through the lab, I’ll keep using these terms precisely. I’ll describe the weakness, the action shown in the lab, the result, and the potential impact. That’s the pattern you can use when explaining a security finding to a developer or manager.”
+
+**Continue:**
+
+> “For example, the portal’s employee records are an asset. If a person who should not have access can view them, confidentiality is affected. If someone could change a record without permission, integrity would be affected. If the application were made unavailable, availability would be affected. Naming the property helps us describe the problem rather than using the vague phrase ‘the system is insecure.’”
+
+> “A vulnerability by itself is not the whole risk. We also think about how reachable the weakness is, how difficult it is to use, what permissions it gives, and what information is behind it. A low-complexity weakness that exposes sensitive records may be more urgent than a difficult weakness with little impact.”
+
+> “When I describe a result today, I’ll separate facts from possibilities. ‘The lab displayed ACCESS GRANTED’ is an observed fact. ‘A real company could expose employee records if the same weakness existed’ is a risk scenario. We should not claim the lab proves that a real company has been compromised.”
+
+**Do:** Leave the concept table visible while making these distinctions. Point to confidentiality, vulnerability, and risk as you name each one. Then move to the attacker/defender table.
+
+## 0:17–0:25 — Attacker and defender mindsets, web concepts, and Kill Chain
+
+**Handout links:** [Attacker and defender mindsets](./day2.mdx#22-the-attacker-and-defender-mindsets), [web security concepts](./day2.mdx#23-the-web-security-concepts), and [Kill Chain](./day2.mdx#24-the-kill-chain)
+
+**Do:** Display the red-team/blue-team table, then the short web-security definitions.
+
+**Say:**
+
+> “The attacker’s questions in the handout are about discovery and access: what can I learn before login, where does input go, and what can I reach? The defender asks the corresponding questions: is this information necessary to expose, is input handled safely, are permissions limited, and what evidence would reveal suspicious activity?”
+
+> “SQL injection and cross-site scripting both involve untrusted input, but they affect different parts of the system. SQL injection changes how a server-side database query is interpreted. Reflected XSS occurs when the browser treats returned input as executable content.”
+
+> “Authentication and authorization are also different. Authentication establishes an identity. Authorization determines what that identity may do. A successful login should not automatically grant access to every record.”
+
+> “A session connects a browser to a logged-in state. That is why session data must be protected. Hashing is different again: it transforms a password into a one-way value for storage. It is not encryption and should not be reversible.”
+
+Move to the Kill Chain.
+
+> “Today’s small sequence is reconnaissance, exploitation, actions on objectives, and detection and response. The lab leaves out the larger campaign stages. We’re concentrating on the point where a weakness is found, the result is observed, and a defender can interrupt the chain.”
+
+> “Keep the difference between attacker and defender perspectives in mind. We’ll show a lab behavior once, then spend time on what it reveals and how to fix or monitor it.”
+
+**Continue:**
+
+> “The red-team questions are deliberately short. A tester looks for one path that succeeds. A defender has to think about the full set of realistic paths, make sure each permission is appropriate, and have enough evidence to notice when a control fails.”
+
+> “For SQL injection, the important boundary is between application instructions and database values. For XSS, the important boundary is between text and executable content in a browser. In both cases the developer receives input from outside the application. The developer’s job is to preserve the right meaning as the input moves through the system.”
+
+> “Authentication and authorization should also be considered at every stage. A login might establish a session correctly, but each page and each record still needs a permission check. Conversely, if authentication fails, a session should not be created as if the user had proved an identity.”
+
+> “A cookie can identify a session, so it must be handled carefully. HTTPS protects it while it moves across the network; secure cookie attributes can limit how the browser exposes or sends it; and server-side session management determines when it expires or is invalidated. We are not testing cookies in this exercise. I’m mentioning them because they explain why the handout includes sessions as a concept.”
+
+> “Hashing is a separate topic. A password hash is designed to make stored passwords harder to recover if a database is exposed. It does not encrypt the password, and it cannot compensate for a weak password policy or an exposed database.”
+
+**Do:** Trace the red-team column once, then the blue-team column once. Keep the delivery explanatory; do not pause for answers. Use the transition to the Kill Chain to move from concepts into the exercise sequence.
+
+## 0:25–0:33 — Application map and evidence trail
+
+**Handout link:** [Section 3: Understand the application](./day2.mdx#3-understand-the-application-before-testing-it)
+
+**Do:** Show the application path in the handout. Open the MegaCorp homepage in the browser, but do not submit any input yet.
+
+### 0:25–0:29 — Preview the route
+
+**Say:**
+
+> “The app is deliberately small. We start on the public homepage, look at public clues, move to the login, inspect the portal after the lab demonstration, use Directory Search for the XSS demonstration, and then look at the sample password hashes and activity evidence.”
+
+> “Following this path helps us understand cause and effect. We can connect an observation on one page to what becomes possible on the next.”
+
+### 0:29–0:33 — Explain the evidence trail
+
+**Do:** Point at the evidence-trail callout.
+
+**Say:**
+
+> “For each checkpoint, I’ll keep four things visible: where we are, what action is being demonstrated, what result appears, and what defense addresses it. In a real assessment, this is the difference between a vague claim and a finding someone can verify.”
+
+> “The lab’s activity log and CSV are disposable teaching aids. They help illustrate evidence, but they are not a substitute for centralized production logging. We’ll keep our activity inside the lab and use `/logout` between runs if the demo session needs to be cleared.”
+
+**Continue:**
+
+> “We will move in this order because each page answers a different question. The homepage, About page, and robots file show what is exposed publicly. The login checkpoint demonstrates an authentication weakness. The portal lets us measure what that access reveals. Directory Search shows how input is rendered in a browser. The hash comparison connects exposed authentication data to password storage. The activity log is our final defender view.”
+
+> “The sequence is also an evidence trail. We start with the initial state, make one documented observation at a time, and then describe the result. If we mixed steps or tried variations, it would be harder to explain what caused a result. We will not do that.”
+
+> “A useful note does not need to reproduce a sensitive value. It can say, ‘The portal displayed employee fields and roles after the lab login,’ then name the access-control concern. In a real assessment, evidence should be limited to what is needed to verify the finding and protected from unnecessary access.”
+
+**Do:** Follow the arrows in the handout with the cursor. Open each route only to show the sequence; do not submit anything during this preview. End by returning to the homepage.
+
+## 0:33–0:48 — Checkpoint one: reconnaissance
+
+**Handout link:** [Section 4: Reconnaissance](./day2.mdx#4-checkpoint-one-reconnaissance)
+
+### 0:33–0:36 — Open the homepage
+
+**Do:** Display the [MegaCorp homepage](https://shreyaa1811.pythonanywhere.com/). Leave it visible while describing the ordinary page.
+
+**Say:**
+
+> “Reconnaissance means learning about an application before attempting to use it. We’ll begin with the page any visitor can see. The homepage introduces MegaCorp and mentions Project Chimera. That gives us context about the fictional organization and its project, but the more important clues are in the page source.”
+
+### 0:36–0:40 — Inspect the source
+
+**Do:** Use the browser’s **View Page Source** or **Inspect** feature. Scroll to the HTML comments. Do not follow any clues to guess credentials.
+
+**Say:**
+
+> “HTML comments are intended for developers, but they are still delivered to the browser. Here, the comments disclose that a staging environment is referenced, that the login remains live, and that an admin account was not rotated.”
+
+> “This is not a reason to try a guessed password. It is evidence that internal operational details were left in a public response. A safer practice is to remove sensitive comments from production output, manage default accounts properly, and ensure staging systems are not accidentally exposed.”
+
+> “The observation to record is not ‘we know how to get in.’ The observation is ‘public source contains internal deployment and account-management information.’ That distinction keeps the assessment focused on evidence and remediation.”
+
+### 0:40–0:43 — Inspect the About page
+
+**Do:** Open the [About page](https://shreyaa1811.pythonanywhere.com/about), then inspect its source comment.
+
+**Say:**
+
+> “The About page lists fictional leadership names and roles. Its source comment also gives a username naming pattern. One piece of information may seem harmless by itself; combined with names, roles, and login details, it can make account discovery easier.”
+
+> “The defensive question is whether each detail needs to be public. Organizations should avoid exposing internal naming conventions or unnecessary operational details, and should not rely on obscurity as an access control.”
+
+### 0:43–0:46 — Explain and visit `robots.txt`
+
+**Do:** Navigate directly to [`robots.txt`](https://shreyaa1811.pythonanywhere.com/robots.txt). The route may not be linked from the homepage.
+
+**Say:**
+
+> “This is a conventional location that website owners use to publish crawler guidance. It became common because site owners wanted a simple way to tell cooperative search crawlers which paths they should avoid crawling. The convention began in 1994 and was formally standardized much later as the Robots Exclusion Protocol.”
+
+> “For example, Google publishes its own public [`robots.txt`](https://www.google.com/robots.txt). These files are instructions for crawlers that choose to comply; they are not a lock on a page and do not authenticate a visitor.”
+
+> “MegaCorp’s file says not to crawl `/portal`, then notes that the path still resolves. That is a useful teaching example: a disallow rule can reveal a path, but it does not protect the path. Private pages need real authorization checks.”
+
+### 0:46–0:48 — Summarize reconnaissance
+
+**Say:**
+
+> “Our reconnaissance findings are public source comments, employee information and a naming pattern, and a crawler rule that discloses a portal path. No login attempt was needed to learn these things. The defensive actions are to remove unnecessary disclosures, protect sensitive routes with access controls, and monitor access where appropriate.”
+
+**Continue:**
+
+> “There is a difference between information that is public by design and information that was accidentally left in a response. A company may intentionally publish leadership biographies. But a comment about an unrotated admin account or an unfinished staging migration is operational detail that provides no benefit to an ordinary visitor.”
+
+> “The username convention is another example of information aggregation. A name and role might be public. A naming pattern might be public. Together, they can make it easier to guess account identifiers. The defense is not to pretend employees have no names; it is to avoid unnecessary disclosure, require strong authentication, monitor suspicious login attempts, and ensure account existence is not revealed unnecessarily.”
+
+> “The robots file is a particularly useful teaching example because its purpose is often misunderstood. It is not a firewall rule. It is not a password. It does not tell the server to reject a human visitor. It is a standard public file that cooperative crawlers check for instructions about what they should crawl.”
+
+> “A search crawler may respect a disallow rule to avoid wasting requests or indexing an unhelpful area. Another crawler may ignore it. A person can still type the path. That is why the MegaCorp comment that the path still resolves is significant: the crawler instruction and the server’s access-control decision are different things.”
+
+**Do:** Keep the `robots.txt` page on screen as you compare the rule to the normal browser address bar. Then return to the handout and summarize the three sources of information: homepage source, About page source, and crawler file.
+
+## 0:48–1:07 — Checkpoint two: test the login safely
+
+**Handout link:** [Section 5: Test the login safely](./day2.mdx#5-checkpoint-two-test-the-login-safely)
+
+### 0:48–0:51 — Frame the demonstration
+
+**Do:** Return to the workshop handout, show the login instructions, and then open the [Employee Login page](https://shreyaa1811.pythonanywhere.com/login).
+
+**Say:**
+
+> “We’re moving from reconnaissance to a controlled demonstration of unsafe login handling. I’ll use only the exact instructor-approved input in the handout, in the specified vulnerable mode and field. I will not try variations.”
+
+> “The purpose is to observe what the lab does and then explain the cause. The input is authorized only for this MegaCorp exercise.”
+
+### 0:51–0:55 — Demonstrate once
+
+**Do:** Follow the exact Section 5 instructions once. Do not submit alternate values. Keep the result visible.
+
+**Say:**
+
+> “The handout’s expected result is a login as the first matching demo user, `admin`, followed by the ACCESS GRANTED message. We have one observation: the application accepted the demonstration input as part of its login logic.”
+
+> “We will stop here. Repeating the input or trying new versions would not improve the learning objective. The point is to explain why this happened and what control should prevent it.”
+
+### 0:55–1:02 — Explain the query behavior
+
+**Do:** Return to the SQL examples in Section 5. Show the normal query and the vulnerable string-construction example.
+
+**Say:**
+
+> “A login check should compare the username and password as data. In the vulnerable example, the application inserts raw form values directly into query text. The database then interprets some of that input as SQL syntax.”
+
+> “That is the core of SQL injection: the application has failed to keep data separate from instructions. The attacker’s input changes the meaning of the query instead of being treated only as a value.”
+
+> “The root defense is a parameterized query. The application sends the query structure and the user-provided values separately, so a value cannot rewrite the query. Server-side validation is useful, but validation alone is not a replacement for parameterized queries.”
+
+> “Escaping is also not a complete solution by itself. It is easy to apply inconsistently or incorrectly. The safer pattern is to use the database library’s parameterized query mechanism, keep database permissions limited, and handle errors without exposing internal details.”
+
+### 1:02–1:07 — Explain detection and transition
+
+**Say:**
+
+> “A defender should record useful authentication events: when a login attempt occurred, which account identifier was involved, whether it succeeded, and enough context to investigate. Logs should avoid storing passwords or sensitive submitted values.”
+
+> “Repeated unusual failures, unexpected successful logins, and access from unusual contexts can be indicators worth investigating. Rate limiting can reduce repeated attempts, and least privilege can limit what a compromised application or account can reach.”
+
+> “The login result demonstrates broken authentication. After our break, we’ll inspect the consequences and distinguish authentication from authorization.”
+
+**Continue:**
+
+> “Notice that the lab result is intentionally clear. ACCESS GRANTED tells us that this lab’s vulnerable login accepted the documented demonstration input. The username shown as `admin` tells us which demo user the app selected. We do not need to continue into other accounts or investigate anything beyond the handout.”
+
+> “Now compare that result to the intended behavior. The application should verify the credentials for one specific account. It should not allow the structure of the query to change based on the submitted username. The bug is not that the database understands SQL; the bug is that the application lets an untrusted value become part of the SQL instructions.”
+
+> “A parameterized query is the primary correction because it preserves that separation. A programmer can think of it as a fixed template plus values supplied separately. The database library knows which parts are instructions and which parts are values. That makes the intended operation clear and blocks this class of input from rewriting the query.”
+
+> “Good error handling also matters. A user-facing message should not reveal table names, query text, database errors, or implementation details. At the same time, the defender needs a useful event in a protected log. Logging should be designed so that it records what is needed for investigation without recording passwords or unnecessary sensitive data.”
+
+> “Rate limiting and alerting address repeated attempts. Least privilege limits what the database account can do. These are supporting defenses. They reduce likelihood or impact, but they do not replace correcting the unsafe query construction.”
+
+**Do:** Leave the ACCESS GRANTED result visible while explaining the evidence. Then navigate back to the handout’s normal and vulnerable query examples and trace the difference slowly. Finish by pointing to the defenses in the blue-team pause. Do not re-submit the input.
+
+## 1:07–1:17 — Break
+
+**Say:**
+
+> “We’ll take ten minutes. I’ll pause the screen-share here. When we return, we’ll continue with the portal’s data exposure and the browser-side demonstration.”
+
+**Do:** Take a full 10-minute break. Before resuming, make sure the browser is still on the lab and no unrelated tabs or personal information are visible.
+
+## 1:17–1:29 — Checkpoint three: measure the impact
+
+**Handout link:** [Section 6: Measure the impact](./day2.mdx#6-checkpoint-three-measure-the-impact)
+
+### 1:17–1:20 — Open the portal
+
+**Do:** Following the handout’s lab flow, open the Employee Portal. Do not alter records or change application state beyond the documented demo session.
+
+**Say:**
+
+> “The login flaw matters because of what the account can see after authentication. We are now measuring impact. We are not changing data; we are inspecting the fields and roles the lab displays.”
+
+### 1:20–1:25 — Inspect what is visible
+
+**Do:** Slowly point out the fields, roles, and password-hash presence that you confirmed during your instructor preflight. Describe only what is actually on screen.
+
+**Say:**
+
+> “These are the data elements this account can see. Some may identify a person, describe their role, or reveal information that should be restricted. A password hash is not a plaintext password, but it is still sensitive authentication data and should not be exposed unnecessarily.”
+
+> “Now consider whether this account needs access to every visible record. Authentication answers ‘Who are you?’ Authorization answers ‘What are you allowed to see or do?’ Those controls are separate.”
+
+> “If a low-privilege account can see records beyond its role, the problem remains even if we repair the login. Least privilege, role checks on the server, data minimization, and restricted database permissions reduce the blast radius.”
+
+### 1:25–1:29 — Connect data exposure to risk
+
+**Say:**
+
+> “A vulnerability report should describe both the technical issue and its impact. Here, the login flaw is one part; the type and amount of data visible afterward determine the privacy and confidentiality consequences.”
+
+> “For a real organization, responders would determine what records were accessible, who may have accessed them, how long the exposure existed, and what legal or customer-notification obligations apply. We will not make claims about real people from this fictional lab.”
+
+**Continue:**
+
+> “When I inspect the portal, I’m looking at categories of information rather than reading every record aloud. That models data minimization during an assessment. We need enough evidence to understand the impact, but we do not need to reproduce every value in our notes or expose it to the room.”
+
+> “A role label is a clue about intended permissions, not proof that the permissions are correctly enforced. The server should check authorization every time the account requests a protected page or record. If the interface hides a button but the server still returns the data, the permission control is not effective.”
+
+> “The same principle applies to fields. If a role needs a person’s name and department, that does not automatically mean it needs a password hash, salary, or every other field in the record. Returning only necessary data limits exposure through the page, browser tools, logs, and future application features.”
+
+> “For a real incident, the response team would preserve evidence, establish the time period and scope, and determine whether the data was merely visible or actually accessed. That distinction matters. We should not infer that every visible record was stolen. We should state what is known, what remains unknown, and how the team will verify it.”
+
+**Do:** Point to each field category on the preflighted portal page. Pause briefly after each category so the room can see it, then explain why access should be role-limited. Do not read sample personal values aloud.
+
+## 1:29–1:43 — Checkpoint four: reflected XSS
+
+**Handout link:** [Section 7: See reflected XSS](./day2.mdx#7-checkpoint-four-see-reflected-xss)
+
+### 1:29–1:32 — Introduce the browser-side issue
+
+**Do:** Open the Directory Search area of the portal.
+
+**Say:**
+
+> “We’ve seen input affect a server-side database query. This checkpoint demonstrates a different boundary: how the browser handles text returned by the application.”
+
+> “The search feature reflects a search value into the response. If the application inserts that value into the page without safely encoding it, the browser may interpret it as code instead of displaying it as text.”
+
+### 1:32–1:36 — Demonstrate the documented input
+
+**Do:** Use only the harmless demonstration input already provided in Section 7. Submit it once and leave the visible result on screen.
+
+**Say:**
+
+> “The expected result is a small browser alert. That popup is evidence that the browser interpreted the reflected input as executable content. This is the end of the demonstration; we will not try to access cookies, interact with another user’s browser, or send data anywhere.”
+
+### 1:36–1:41 — Explain what the result means
+
+**Say:**
+
+> “The important point is where the code ran. The database did not execute this input. The browser rendering the page did. That is why we distinguish SQL injection from cross-site scripting.”
+
+> “In a real application, an XSS flaw can put a user’s page or session at risk. The safe fix is to encode output for the context where it is inserted and to use templating that treats untrusted values as text by default.”
+
+> “A Content Security Policy can limit which scripts the browser accepts, and secure cookie settings can reduce some session risks. Those are additional protections; they do not replace fixing the unsafe output.”
+
+**Continue:**
+
+> “The name reflected XSS describes what happens to the input. The application receives a value and reflects it back in the response. The problem occurs when the page includes that value in a way that the browser interprets as executable content.”
+
+> “The popup is the harmless proof for this lab. It is visible to us and does not send anything anywhere. It shows that the value crossed from user-controlled input into a browser-executable context without the correct protection.”
+
+> “A useful developer question is: where is this value inserted? Output encoding must match the context. Escaping for HTML text is not necessarily sufficient if a value is inserted into a JavaScript string or an HTML attribute. A safe template helps apply the correct encoding automatically.”
+
+> “The safest general practice is to treat untrusted values as text, avoid building HTML strings manually, and use framework APIs that escape output. Content Security Policy provides a second layer by limiting script sources and execution behavior. HttpOnly cookies reduce the ability of browser scripts to read a session cookie, but XSS can still cause other harm, so the primary fix is safe rendering.”
+
+> “This is why the demonstration stops at the alert. We have already observed the relevant security behavior. Testing cookie theft, another user’s browser, or data transmission would be outside the learning objective and outside the instructions for this workshop.”
+
+**Do:** Leave the popup visible only long enough for the room to recognize it. Dismiss it, then use the handout’s explanation to compare browser execution with the earlier database-query example. Do not run the input again.
+
+### 1:41–1:43 — Transition
+
+**Say:**
+
+> “So far, we have seen one server-side input issue and one browser-side input issue. The next checkpoint looks at password storage and why a hash is not automatically safe just because it is not plaintext.”
+
+## 1:43–1:53 — Checkpoint five: hashes are not passwords
+
+**Handout link:** [Section 8: Hashes are not passwords](./day2.mdx#8-checkpoint-five-hashes-are-not-passwords)
+
+### 1:43–1:46 — Explain the comparison
+
+**Do:** Display the two fake sample rows in the handout. Do not copy the values elsewhere or use anything other than the provided samples.
+
+**Say:**
+
+> “A password hash is a one-way transformation used for storage. It is not encryption; encryption is designed to be reversible with a key. A hash should not be converted back into the original password.”
+
+> “The lab compares a weak, common sample with a longer, unique sample. The expected results are listed here: the admin sample is found quickly in the lookup, and the f.hassan sample is not found.”
+
+### 1:46–1:49 — Explain why storage matters
+
+**Say:**
+
+> “The lesson is not that every hash can be reversed. It is that weak passwords and fast, unsuitable hashing make guessing or precomputed lookup more practical if hashes are exposed.”
+
+> “Modern password storage uses a deliberately slow password-hashing function, such as Argon2id, bcrypt, or scrypt, with a unique salt for each password. The salt prevents identical passwords from producing identical stored hashes and makes precomputed lookup less useful.”
+
+> “Users also benefit from unique, long passphrases, blocking known-compromised passwords, multi-factor authentication, and rate limiting on login attempts.”
+
+### 1:49–1:53 — Keep the demonstration bounded
+
+**Say:**
+
+> “These are fake classroom values only. Never upload personal or organizational hashes to a public lookup service. The participant handout lists the expected comparison but does not name a lookup tool, so use only the lab’s confirmed workflow. If no approved workflow is available, show the expected results in the handout and explain the concept without sending hashes to another service.”
+
+**Continue:**
+
+> “The table’s result is about a lookup, not a guarantee about the original password. A common weak password may already appear in a known collection. A long unique passphrase may not be present in that particular lookup. ‘Not found’ does not mean ‘impossible to guess’; it means only that this lookup did not return a match.”
+
+> “MD5 is included as an example of a fast hash, not as a recommended password-storage method. Password hashing needs to be deliberately expensive so that each guess takes more work. The salt is unique per password, and modern password-hashing functions include adjustable work factors so a service can raise the cost as hardware improves.”
+
+> “A real service should also protect the database, limit who can query it, and monitor unusual access. User-facing protections such as multi-factor authentication and blocking known-compromised passwords help reduce the chance that a guessed password becomes a successful login.”
+
+**Do:** Keep the two expected outcomes on screen. Point to each row and explain only the comparison. Do not paste the values into an unverified external site or display any plaintext value.
+
+## 1:53–1:58 — Activity evidence and defensive summary
+
+**Handout link:** [Application map and activity-log note](./day2.mdx#3-understand-the-application-before-testing-it)
+
+**Do:** If you confirmed the activity page and CSV workflow before the session, show the sanitized lab activity log and CSV briefly. Do not invent fields or events. If the workflow is unavailable or unclear, keep the page on the handout and explain the log’s purpose without pretending to show a result.
+
+**Say:**
+
+> “The activity log and CSV let us replay what happened from a defender’s point of view. A useful event record helps connect an action to a time, a feature, and an outcome. In production, logs should be centralized, protected from tampering, retained according to policy, and monitored.”
+
+> “The lab itself describes this log as sanitized and disposable. It is a teaching aid, not a production logging design.”
+
+Summarize the defenses:
+
+> “Let’s connect each checkpoint to a control. Public comments and exposed paths call for reducing unnecessary disclosure and protecting routes with real authorization. SQL injection calls for parameterized queries, least privilege, rate limiting, and safe logging. Excessive portal access calls for server-side authorization and data minimization. Reflected XSS calls for context-appropriate output encoding and safe templating. Weak password storage calls for a modern, slow password-hashing function with a unique salt, plus MFA and monitoring.”
+
+> “The common theme is defense in depth. One control may fail, so we reduce exposure, limit permissions, handle input safely, and preserve evidence for response.”
+
+**Continue:**
+
+> “A log is most useful when it helps answer what happened, when it happened, which application feature was involved, and what result followed. In production, a team would also care about time synchronization, access control on the logs, retention, integrity, and alerting. A CSV export can help review a small exercise, but it should be handled as another copy of the event data.”
+
+> “The incident-response sequence begins with preserving reliable evidence and establishing scope. Responders then contain the weakness, remove or limit the path to exploitation, fix the root cause, and verify that the fix works. They review what data may have been exposed and communicate through the organization’s approved process.”
+
+> “The lab does not model every part of a real incident. Its activity log is sanitized and disposable. The useful lesson is to connect evidence to the events we just observed, then ask what additional controls and monitoring a production system would need.”
+
+**Do:** If the activity log is available and preflighted, show its structure rather than reading every row. If the CSV is available, show how it relates to the activity view without exposing unrelated local files. Then return to the handout and point to each defense as you summarize it.
+
+## 1:58–2:00 — Further learning and close
+
+**Handout link:** [Section 10: Where to go next](./day2.mdx#10-where-to-go-next)
+
+**Do:** Display the resource cards in the participant handout.
+
+**Say:**
+
+> “The handout links to the OWASP Top 10, PortSwigger’s training labs, OWASP Cheat Sheets, and incident-response resources. Use them to continue learning in appropriate, authorized environments.”
+
+> “Today we followed a small lab from public information to application behavior, data impact, and defensive response. The goal is not just to spot a flaw. It is to explain what happened, why it matters, and how to reduce the risk. Thank you.”
+
+## Timing and delivery notes
+
+- The time blocks include your live browser navigation and narrated inspection; they do not depend on audience responses or exercises.
+- Keep each observed page visible while you explain its significance. Avoid rushing through source comments, the login result, or the portal fields.
+- Do not add unscripted payload variations or move beyond the MegaCorp lab.
+- If an activity takes longer than expected, shorten the transition or resource overview. Keep the 10-minute break and the defensive summary.
